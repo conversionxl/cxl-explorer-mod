@@ -467,7 +467,9 @@ export const register: Register = on => {
     $.clock.every(REFRESH_MS, () => refresh($))
     if (isOff) return next(e)
     await syncRoot($)
-    void $.ui.open({ id: PANE, title: TITLE })
+    // Starts minimized: a small Explorer chip on the desktop app, expanded
+    // only when the person clicks it open or runs /explorer.
+    void $.ui.open({ id: PANE, title: TITLE, placement: 'widget' })
     return next(e)
   })
 
@@ -555,6 +557,18 @@ export const register: Register = on => {
     await read($, tick)
     if (isOff) return <Text dimColor>{OFF_TEXT}</Text>
     await syncRoot($)
+    // Minimized: one glanceable line, no tree. The app's own expand control
+    // opens the full view (clicks may not reach a widget's body).
+    if (e.props.placement === 'widget') {
+      const count = git.size
+      return (
+        <Box alignItems="center" columnGap={1}>
+          <Text>📁</Text>
+          <Text weight="semibold">{TITLE}</Text>
+          {count > 0 && <Text color={GIT_INFO.M.color}>● {count}</Text>}
+        </Box>
+      )
+    }
     const isMap = await read($, showMap)
     const isLegend = await read($, legendOpen)
     const running = isMap ? await read($, active) : null

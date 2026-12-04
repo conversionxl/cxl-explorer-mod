@@ -109,3 +109,29 @@ test('off in the /mods switchboard: no pane, /explorer says so, and on again wor
   expect(back.text).toContain('Explorer pane opened')
   expect(opened).toBe(1)
 })
+
+test('minimized as a widget it draws only a chip, no tree', async ($, on) => {
+  const opens: Array<string | undefined> = []
+  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  on('ui.open', (_, e) => {
+    opens.push(e.placement)
+    return { value: { isPlaced: true } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.root', () => ({ value: '/v' }))
+  on('fs.list', () => ({ value: [{ name: 'CLAUDE.md', kind: 'file', size: 1, mtimeMs: 1, isLink: false }] }))
+  on('fs.read', () => ({ deny: 'missing' }))
+  on('fs.exists', () => ({ value: false }))
+  on('process.run', () => ({ value: { exitCode: 0, stdout: '?? CLAUDE.md\0', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
+  on('clock.every', () => ({ value: undefined }))
+
+  await $.session.start({ cwd: '/v', surface: 'desktop', isInteractive: true })
+  // The test host has no widget seat, so the engine drops `placement` here;
+  // the desktop app keeps it. Check the pane opened, then how the chip draws.
+  expect(opens.length).toBe(1)
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, placement: 'widget' } })
+  expect((await ui.find({ type: 'Text', text: /Explorer/ }))?.text).toContain('Explorer')
+  expect(await ui.find({ type: 'Text', text: /CLAUDE/ })).toBeUndefined()
+  await ui.unmount()
+})

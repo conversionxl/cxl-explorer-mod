@@ -13,7 +13,8 @@ It reads your own folder names from `.claude/folders.json`, so a rerouted person
 
 ## Commands
 
-- `/explorer` opens the pane. `/explorer plain` opens a simpler text view.
+- Explorer starts minimized: a small **📁 Explorer** chip in the desktop app. Expand the chip to open the full tree, and minimize it again when you're done.
+- `/explorer` opens the full pane. `/explorer plain` opens a simpler text view.
 - `/plugin-map` switches the plugin colours on or off.
 
 ## Turning it off
